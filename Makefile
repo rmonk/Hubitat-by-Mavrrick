@@ -1,4 +1,4 @@
-.PHONY: all build clean bundle-govee-v2 sync sync-all sync-list
+.PHONY: all build clean bundle-govee-v2 fork-bundle fork-manifest sync sync-all sync-list
 
 BUILD_DIR := build
 GOVEE_V2_DIR := Govee/v2
@@ -30,6 +30,16 @@ bundle-govee-v2:
 	@rm -f $(BUILD_DIR)/Govee_Integration_v2.zip
 	@cd $(BUILD_DIR)/govee-v2-bundle && zip -q -r ../Govee_Integration_v2.zip .
 	@echo "Built $(BUILD_DIR)/Govee_Integration_v2.zip"
+
+# Fork distribution for Hubitat Package Manager: builds the bundle zip from this
+# branch and a manifest pointing at it. Kept separate from upstream's files so
+# rebases stay conflict-free. Run after each rebase, then commit both outputs.
+fork-bundle: bundle-govee-v2
+	@cp $(BUILD_DIR)/Govee_Integration_v2.zip $(GOVEE_BUNDLE_DIR)/Govee_Integration_v2-fork.zip
+	@echo "Updated $(GOVEE_BUNDLE_DIR)/Govee_Integration_v2-fork.zip"
+
+fork-manifest: fork-bundle
+	python3 scripts/make_fork_manifest.py
 
 clean:
 	@rm -rf $(BUILD_DIR)
