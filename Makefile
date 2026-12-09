@@ -38,8 +38,12 @@ fork-bundle: bundle-govee-v2
 	@cp $(BUILD_DIR)/Govee_Integration_v2.zip $(GOVEE_BUNDLE_DIR)/Govee_Integration_v2-fork.zip
 	@echo "Updated $(GOVEE_BUNDLE_DIR)/Govee_Integration_v2-fork.zip"
 
+# Version suffix (2.3.1 -> 2.3.1.N) so HPM sees fork updates:
+#   make fork-manifest                  reuse the current suffix
+#   make fork-manifest BUMP=1           increment it (do this when publishing changes)
+#   make fork-manifest FORK_VERSION=N   set it explicitly
 fork-manifest: fork-bundle
-	python3 scripts/make_fork_manifest.py
+	python3 scripts/make_fork_manifest.py $(if $(FORK_VERSION),--fork-version $(FORK_VERSION)) $(if $(BUMP),--bump)
 
 clean:
 	@rm -rf $(BUILD_DIR)
