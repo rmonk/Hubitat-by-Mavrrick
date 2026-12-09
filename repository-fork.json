@@ -1,0 +1,20 @@
+{
+  "author": "rmonk",
+  "gitHubUrl": "https://github.com/rmonk",
+  "packages": [
+    {
+      "id": "365fa2b6-50d3-5a8a-bdae-19c3b5f13bf5",
+      "name": "Govee Integration v2 (rmonk fork)",
+      "category": "Convenience",
+      "location": "https://raw.githubusercontent.com/rmonk/Hubitat-by-Mavrrick/feature/govee-scene-dropdown-ui/Govee/packageManifest2-fork.json",
+      "description": "Govee integration v2 from the rmonk fork (feature/govee-scene-dropdown-ui)",
+      "tags": [
+        "Misc. Devices",
+        "Cloud",
+        "Lights & Switches",
+        "Appliances",
+        "Integrations"
+      ]
+    }
+  ]
+}

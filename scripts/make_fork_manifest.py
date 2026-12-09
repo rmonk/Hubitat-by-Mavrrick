@@ -5,7 +5,9 @@ Generate a Hubitat Package Manager manifest that installs from this fork.
 Reads the upstream manifest (Govee/packageManifest2.json), rewrites every
 location/betaLocation from Mavrrick's main/beta branches to this fork's
 branch, points the bundle at the fork-built zip, and writes
-Govee/packageManifest2-fork.json.
+Govee/packageManifest2-fork.json. Also writes repository-fork.json, an HPM
+repository listing for the fork manifest, so HPM's Match Up (with Fast Match
+off) can link already-installed code to the fork package.
 
 The upstream files are left untouched so rebasing onto upstream stays clean.
 Regenerate with `make fork-manifest` after each rebase.
@@ -22,6 +24,7 @@ import argparse
 import json
 import os
 import re
+import uuid
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UPSTREAM_PREFIX = re.compile(r"^https://github\.com/Mavrrick/Hubitat-by-Mavrrick/raw/(main|beta)/")
@@ -62,6 +65,7 @@ def main():
     parser.add_argument("--branch", default="feature/govee-scene-dropdown-ui")
     parser.add_argument("--src", default=os.path.join(REPO_ROOT, "Govee/packageManifest2.json"))
     parser.add_argument("--out", default=os.path.join(REPO_ROOT, "Govee/packageManifest2-fork.json"))
+    parser.add_argument("--repo-out", default=os.path.join(REPO_ROOT, "repository-fork.json"))
     parser.add_argument("--fork-version", type=int,
                         help="numeric suffix N appended as version.N (default: reuse existing)")
     parser.add_argument("--bump", action="store_true",
@@ -110,6 +114,25 @@ def main():
     with open(args.out, "w") as f:
         json.dump(manifest, f, indent=2)
         f.write("\n")
+    manifest_url = (f"https://raw.githubusercontent.com/{args.owner}/Hubitat-by-Mavrrick/"
+                    f"{args.branch}/{os.path.relpath(args.out, REPO_ROOT)}")
+    repository = {
+        "author": args.owner,
+        "gitHubUrl": f"https://github.com/{args.owner}",
+        "packages": [{
+            "id": str(uuid.uuid5(uuid.NAMESPACE_URL, manifest_url)),
+            "name": manifest["packageName"],
+            "category": "Convenience",
+            "location": manifest_url,
+            "description": f"Govee integration v2 from the {args.owner} fork ({args.branch})",
+            "tags": ["Misc. Devices", "Cloud", "Lights & Switches", "Appliances", "Integrations"],
+        }],
+    }
+    with open(args.repo_out, "w") as f:
+        json.dump(repository, f, indent=2)
+        f.write("\n")
+    print(f"Wrote {os.path.relpath(args.repo_out, REPO_ROOT)} -> {manifest_url}")
+
     suffix = f", version suffix .{fork_version}" if fork_version is not None else ", no version suffix"
     print(f"Wrote {os.path.relpath(args.out, REPO_ROOT)} ({count} locations -> {prefix}{suffix})")
 
